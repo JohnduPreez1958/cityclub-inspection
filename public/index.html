@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>City Club Premises Inspection</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Inspections">
+<meta name="theme-color" content="#1f4d3f">
+<style>
+:root{
+  --bg:#f5f4f0;--card:#fff;--ink:#1d2421;--muted:#6b736f;--line:#e3e1da;
+  --brand:#1f4d3f;--brand2:#2f6b58;--brandsoft:#e6efeb;
+  --ok:#2e7d4f;--oksoft:#e3f2e8;--bad:#b3261e;--badsoft:#fbe9e7;--na:#8a8f8c;
+  --C:#b3261e;--H:#d9661f;--M:#c99a06;--L:#4a7fb5;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+#app{max-width:820px;margin:0 auto;padding:0 0 90px}
+.top{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.top h1{font-size:17px;margin:0;font-weight:650;flex:1;line-height:1.2}
+.top small{display:block;font-weight:400;opacity:.8;font-size:12.5px}
+.top .ib{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:8px;padding:7px 11px;cursor:pointer}
+.wrap{padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:4px 0 10px}
+h3{font-size:14px;margin:16px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=password],input[type=date],input[type=number],select,textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#fff}
+textarea{min-height:64px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:550;white-space:nowrap}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.big{width:100%;padding:13px;font-size:16px}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn.danger{color:var(--bad)}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{min-width:0}
+.grow{flex:1}
+.muted{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;cursor:pointer;font-size:13.5px}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.list .li{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid var(--line);cursor:pointer}
+.list .li:last-child{border-bottom:0}
+.li .t{font-weight:600}
+.badge{display:inline-block;font-size:11.5px;font-weight:650;padding:2px 7px;border-radius:999px;background:var(--brandsoft);color:var(--brand)}
+.badge.bad{background:var(--badsoft);color:var(--bad)}
+.badge.ok{background:var(--oksoft);color:var(--ok)}
+.badge.C{background:var(--C);color:#fff}.badge.H{background:var(--H);color:#fff}.badge.M{background:var(--M);color:#fff}.badge.L{background:var(--L);color:#fff}
+.prog{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--brand2)}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin-bottom:8px;background:#fff}
+.item.fault{border-color:#efb9b3;background:#fffaf9}
+.item.ok{border-color:#cfe6d7}
+.item .lbl{font-weight:560}
+.tri{display:flex;gap:5px;flex-shrink:0}
+.tri button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 9px;cursor:pointer;font-size:13px;font-weight:600;min-width:46px}
+.tri .ok.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.tri .fault.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.tri .na.on{background:var(--na);border-color:var(--na);color:#fff}
+.fbox{margin-top:10px;padding-top:6px;border-top:1px dashed #efb9b3}
+.sev{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.sev button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 4px;cursor:pointer;font-size:12.5px;font-weight:600;line-height:1.15}
+.sev button small{display:block;font-weight:400;font-size:11px;opacity:.85}
+.sev button.on.C{background:var(--C);border-color:var(--C);color:#fff}
+.sev button.on.H{background:var(--H);border-color:var(--H);color:#fff}
+.sev button.on.M{background:var(--M);border-color:var(--M);color:#fff}
+.sev button.on.L{background:var(--L);border-color:var(--L);color:#fff}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.photos{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ph{position:relative;width:78px;height:78px;border-radius:8px;overflow:hidden;background:#eee}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph button{position:absolute;top:2px;right:2px;border:0;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;width:22px;height:22px;cursor:pointer;line-height:1}
+.addph{width:78px;height:78px;border:1.5px dashed var(--line);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font-size:12px;background:#fff}
+.addph input{display:none}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:6}
+.bar .in{max-width:792px;margin:0 auto;display:flex;gap:8px}
+.grp{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:10px 12px 4px;background:#faf9f6;border-bottom:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#222;color:#fff;padding:9px 14px;border-radius:9px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:20;display:flex;align-items:center;justify-content:center}
+.lightbox img{max-width:96vw;max-height:92vh}
+.mode{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:0 0 12px}
+.mode i{width:8px;height:8px;border-radius:50%;background:var(--M);flex-shrink:0}
+.mode.live i{background:var(--ok);box-shadow:0 0 0 3px var(--oksoft)}
+.note{background:#fff8e6;border-color:#f0dc9c}
+.kp2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.kp2 div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.kp2 b{display:block;font-size:22px;line-height:1.1}.kp2 span{font-size:12px;color:var(--muted)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bcard{text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 11px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:44px}
+.bcard.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.bcard small{color:var(--muted);font-size:12px}.bcard em{color:var(--bad);font-style:normal;font-weight:600}
+.sc{font-weight:700;white-space:nowrap}
+.dl{font-size:11.5px;font-weight:700;margin-left:4px;color:var(--muted)}.dl.up{color:var(--ok)}.dl.down{color:var(--bad)}
+.badge.rep{background:#5b3a8c;color:#fff}
+.pstat{font-size:12px;font-weight:650;padding:2px 8px;border-radius:999px;background:var(--badsoft);color:var(--bad)}
+.pstat.progress{background:#fff1dc;color:#9a5a00}.pstat.done{background:var(--oksoft);color:var(--ok)}
+.prog-sel{width:auto;padding:5px 8px;font-size:13px;font-weight:600}
+.prog-sel.done{color:var(--ok)}.prog-sel.progress{color:#9a5a00}.prog-sel.open{color:var(--bad)}
+.fc.isdone{opacity:.72}
+.fc.isdone b{text-decoration:line-through;text-decoration-color:rgba(0,0,0,.35)}
+/* report */
+.rep{background:#fff;padding:22px;border:1px solid var(--line);border-radius:var(--r)}
+.rep h1{font-size:21px;margin:0 0 2px;color:var(--brand)}
+.rep h2{font-size:16px;margin:24px 0 8px;padding-bottom:5px;border-bottom:2px solid var(--brand);color:var(--brand)}
+.rep h4{margin:14px 0 6px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px}
+.kpi b{display:block;font-size:22px;line-height:1.1}
+.kpi span{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 7px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f3f2ee;font-size:12px}
+.fc{border:1px solid var(--line);border-left:5px solid var(--M);border-radius:8px;padding:9px 11px;margin-bottom:8px;page-break-inside:avoid;break-inside:avoid}
+.fc.C{border-left-color:var(--C)}.fc.H{border-left-color:var(--H)}.fc.M{border-left-color:var(--M)}.fc.L{border-left-color:var(--L)}
+.fc .meta{font-size:12.5px;color:var(--muted)}
+.fc .act{margin-top:4px}
+.fc .photos img{width:120px;height:90px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.findings li{margin-bottom:5px}
+.sign{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:30px}
+.sign div{border-top:1px solid #999;padding-top:4px;font-size:12px;color:var(--muted)}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}.rep{padding:14px}.tri button{min-width:40px;padding:7px 7px}}
+@media print{
+  body{background:#fff}
+  .top,.bar,.noprint,.toast{display:none!important}
+  #app{max-width:none;padding:0}
+  .wrap{padding:0}
+  .rep{border:0;padding:0}
+  .rep h2{page-break-after:avoid}
+  @page{margin:14mm}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+/* ===================== CONFIG ===================== */
+const BUILDINGS=["Albert","Wex","City Club","City Club Signature","City Club Reserve","Port View","Hotel Bruxelles","Plein","Braemar","Milner","York","Tall Tree","Riverlands","Other"];
+
+const DEPTS={
+  M:{name:"Maintenance team",short:"Maintenance",note:"Paul, Kabos, Pathy, Dadou"},
+  B:{name:"Building section",short:"Building",note:"Structural, roof, damp, tiling and larger building works"},
+  F:{name:"Factory (in-house)",short:"Factory",note:"Furniture, headboards, curtains, linen, signage made in our factory"},
+  O:{name:"Outside sourcing",short:"Outside",note:"Items to buy or specialist contractors to quote"}
+};
+const SEV={
+  C:{name:"Critical",due:1,hint:"24 hrs",long:"Immediate – within 24 hours (safety / room out of order)"},
+  H:{name:"High",due:3,hint:"3 days",long:"Urgent – within 3 days"},
+  M:{name:"Medium",due:14,hint:"2 weeks",long:"Scheduled – within 2 weeks"},
+  L:{name:"Low",due:30,hint:"30 days",long:"Planned – within 30 days / next refurbishment"}
+};
+const STAFF=["Paul","Kabos","Pathy","Dadou","Factory","Building section","Outside supplier","To allocate"];
+
+/* label | dept | trade | recommended action */
+const T={
+exterior:{name:"Exterior & façade",items:[
+"Outside walls, plaster & paint|B|paint|Patch cracks and repaint affected walls",
+"Windows & glass (outside)|M|glazing|Replace broken panes / repair frames",
+"Gutters & downpipes|B|building|Clear blockages, re-secure or replace sections",
+"Roof (visible parts)|B|building|Inspect and repair roof sheeting / tiles and flashing",
+"Signage & building name|O|signage|Repair or replace signage",
+"Exterior lighting|M|electrical|Replace bulbs / repair light fittings",
+"Gates, fencing & perimeter|B|building|Repair gate / motor / hinges, fix fencing",
+"Paving, steps & driveway|B|building|Repair broken paving and remove trip hazards",
+"Bin & refuse area|M|general|Clean area, repair bins and enclosure"]},
+garden:{name:"Garden & grounds",items:[
+"Lawn & flower beds|O|garden|Garden service: cut, weed and replant",
+"Trees & overhanging branches|O|garden|Prune or remove hazardous branches",
+"Irrigation & garden taps|M|plumbing|Repair leaking taps and sprinklers",
+"Outdoor furniture|F|carpentry|Repair, re-varnish or replace from factory",
+"Pathways & walkway lighting|M|electrical|Repair lights, level pathways",
+"Litter & general tidiness|M|general|Clean up and schedule regular sweep",
+"Pool / water feature (if any)|O|pool|Pool service: clean and balance chemicals"]},
+entrance:{name:"Entrance & security",items:[
+"Front door, frame & lock|M|carpentry|Adjust door, service or replace lock",
+"Intercom / access control|O|security|Call access-control supplier to repair",
+"CCTV cameras|O|security|Check camera feed, repair or replace camera",
+"Security gate & burglar bars|B|building|Repair gate / re-weld bars",
+"Entrance lighting|M|electrical|Replace bulbs / repair fittings",
+"Floor & doormat|M|general|Clean, repair tiles, replace mat"]},
+reception:{name:"Reception / lobby",items:[
+"Reception desk|F|carpentry|Repair or refinish desk at factory",
+"Couches & seating|F|upholstery|Re-upholster or repair furniture",
+"Tables & other furniture|F|carpentry|Repair or refinish at factory",
+"Curtains & blinds|F|sewing|Make new curtains / clean",
+"Lighting|M|electrical|Replace bulbs / repair fittings",
+"Floors|M|general|Repair tiles, deep clean or replace carpet",
+"Walls & paint|M|paint|Touch-up paint",
+"Ceiling (stains, cracks)|B|building|Find leak source, repair and repaint ceiling",
+"Signage, notices & Wi-Fi card|F|signage|Reprint and replace notices",
+"Cleanliness & smell|M|general|Deep clean; check drains for odour"]},
+lounge:{name:"Breakfast / lounge area",items:[
+"Dining tables|F|carpentry|Repair, sand and re-varnish at factory",
+"Dining chairs|F|upholstery|Re-glue joints, re-upholster or replace",
+"Couches & lounge chairs|F|upholstery|Re-upholster or replace cushions",
+"Coffee tables & side tables|F|carpentry|Repair or refinish",
+"Curtains & blinds|F|sewing|Make new curtains / clean",
+"Kitchenette appliances (kettle, fridge, microwave)|O|supplier|Replace faulty appliance",
+"Crockery & cutlery stock|O|supplier|Replace chipped / missing items",
+"Lighting|M|electrical|Replace bulbs / repair fittings",
+"Floors & carpets|M|general|Repair or deep clean"]},
+passages:{name:"Passage",items:[
+"Carpets & floors|M|general|Repair or replace worn sections",
+"Walls, skirting & corners|M|paint|Fill, sand and repaint",
+"Lights & bulbs|M|electrical|Replace blown bulbs",
+"Room doors (outside) & number plates|F|signage|Repair doors, make and fit new number plates",
+"Fire extinguishers & hose reels|O|fire|Fire contractor: service or replace",
+"Emergency lighting & exit signs|M|electrical|Test and repair emergency lights",
+"Windows & ventilation|M|glazing|Repair handles, replace glass",
+"Ceiling, damp or leaks|B|building|Trace leak, repair and repaint",
+"Cleanliness & smell|M|general|Deep clean, check for odour source",
+"Pictures, mirrors & décor|F|carpentry|Re-hang, repair or replace"]},
+stairs:{name:"Stairwell & fire escape",items:[
+"Stair treads & nosings|B|building|Repair broken treads / replace nosings",
+"Handrails & balustrades|B|building|Re-secure or repair handrails",
+"Stairwell lighting|M|electrical|Replace bulbs / repair fittings",
+"Fire doors (closing & not blocked)|M|carpentry|Adjust door closer, clear obstructions",
+"Fire escape route clear & signed|M|general|Clear route, replace exit signs",
+"Walls & paint|M|paint|Fill and repaint",
+"Cleanliness|M|general|Clean and remove stored items"]},
+lift:{name:"Lift",items:[
+"Lift working & levelling|O|lift|Call lift contractor",
+"Lift doors & buttons|O|lift|Call lift contractor",
+"Lift inspection certificate displayed|O|lift|Arrange inspection / display certificate",
+"Lift interior (walls, floor, mirror)|M|general|Clean and repair finishes",
+"Lift lighting & alarm|O|lift|Repair light / test alarm"]},
+parking:{name:"Parking / garage",items:[
+"Gate motor & remotes|O|security|Service gate motor, replace remotes",
+"Lighting|M|electrical|Replace bulbs / repair fittings",
+"Line markings & bay numbers|B|building|Repaint markings",
+"Surface, potholes & drainage|B|building|Patch surface, clear drains",
+"Security & CCTV coverage|O|security|Check cameras / add coverage",
+"Cleanliness & oil stains|M|general|Clean and degrease"]},
+roof:{name:"Roof & rooftop",items:[
+"Roof sheeting / tiles / waterproofing|B|building|Repair leaks, re-waterproof",
+"Gutters & drains on roof|B|building|Clear and repair",
+"Geysers & solar on roof|M|plumbing|Check for leaks, service",
+"Water tanks|M|plumbing|Check for leaks, clean tank",
+"Aircon units & mountings|O|hvac|Service units, secure brackets",
+"Access door & safety|M|carpentry|Repair lock, secure access"]},
+kitchen:{name:"Communal kitchen",items:[
+"Stove, oven & extractor|O|supplier|Repair or replace appliance",
+"Fridge & microwave|O|supplier|Repair or replace appliance",
+"Sink, taps & drainage|M|plumbing|Fix leaks, clear drain",
+"Cupboards & counters|F|carpentry|Repair doors, hinges and tops",
+"Tables & chairs|F|carpentry|Repair or replace",
+"Cleanliness & hygiene|M|general|Deep clean, check for pests",
+"Fire blanket & extinguisher|O|fire|Replace or service"]},
+laundryroom:{name:"Guest laundry room",items:[
+"Washing machines|O|supplier|Repair or replace machine",
+"Tumble dryers & lint filters|O|supplier|Clean filters / repair",
+"Taps, hoses & drainage|M|plumbing|Fix leaks, clear drain",
+"Lighting & plugs|M|electrical|Repair",
+"Cleanliness|M|general|Clean"]},
+toilets:{name:"Public toilets",items:[
+"Toilets & urinals (flush, leaks)|M|plumbing|Repair cistern / fix leaks",
+"Basins & taps|M|plumbing|Replace washer / cartridge",
+"Soap, paper & hand dryer|O|supplier|Replace dispensers / dryer",
+"Tiles, silicone & grout|M|paint|Re-seal and re-grout",
+"Lighting & extractor fan|M|electrical|Repair",
+"Doors & locks|M|carpentry|Repair door or lock",
+"Cleanliness & smell|M|general|Deep clean"]},
+backofhouse:{name:"Back of house / laundry / stores",items:[
+"Linen store & shelving|F|carpentry|Repair or build shelving",
+"Cleaning store|M|general|Tidy, repair shelves and locks",
+"Geysers & water heaters|M|plumbing|Check for leaks; service or replace geyser",
+"Distribution board (DB)|M|electrical|Check trips and label circuits; call electrician if needed",
+"Plumbing leaks|M|plumbing|Repair leaks"]},
+bedroom:{name:"Bedroom",items:[
+"Door, lock & key|M|carpentry|Adjust door, replace lock or key",
+"Bed frame & base (wobbly, broken slats, legs)|F|carpentry|Repair or replace base from factory",
+"Mattress (stains, sagging, springs, smell)|F|mattress|Turn, deep-clean or replace mattress; fit protector",
+"Mattress protector|F|linen|Replace protector from linen stock",
+"Headboard (fabric, stains, loose)|F|upholstery|Repair, re-cover or re-fix headboard",
+"Curtains (torn, stained, faded, short)|F|sewing|Make new curtains at factory / send for cleaning",
+"Curtain rail, hooks & blinds|M|general|Re-fix rail, replace hooks or blind",
+"Duvet, pillows & bed linen|F|linen|Replace from linen stock",
+"Wardrobe / cupboard, drawers & hangers|F|carpentry|Repair hinges / runners / doors, replace hangers",
+"Desk & chair|F|carpentry|Repair or replace from factory",
+"Bedside tables|F|carpentry|Repair or replace from factory",
+"Couch / armchair & cushions|F|upholstery|Re-upholster, clean or replace",
+"Luggage rack|F|carpentry|Repair or make new luggage rack",
+"Mirror & pictures|M|general|Re-secure or replace",
+"Bedside & desk lamps|O|supplier|Replace lamp or shade",
+"TV & remote|O|supplier|Repair, re-tune or replace TV / remote",
+"Lights & switches|M|electrical|Replace bulbs / switches",
+"Plug points & USB|M|electrical|Repair or replace plug point",
+"Windows, handles & stays|M|glazing|Repair handles, replace glass",
+"Aircon / fan / heater|O|hvac|Service or replace unit",
+"Walls & paint|M|paint|Touch-up or repaint",
+"Ceiling|B|building|Repair cracks / water damage",
+"Floor / carpet|M|general|Repair or replace flooring",
+"Kettle, fridge & amenities|O|supplier|Replace faulty appliance",
+"Smoke detector|M|electrical|Test; replace battery or unit"]},
+bathroom:{name:"Bathroom",items:[
+"Toilet (flush, seat, leaks)|M|plumbing|Repair cistern mechanism / replace seat",
+"Basin & taps|M|plumbing|Replace washer / cartridge, fix leaks",
+"Shower / bath & mixer|M|plumbing|Service mixer, repair leaks",
+"Shower head & water pressure|M|plumbing|Descale or replace shower head",
+"Hot water|M|plumbing|Check geyser, element and thermostat",
+"Drainage (slow or blocked)|M|plumbing|Clear drain",
+"Silicone & grout|M|paint|Remove and re-apply silicone, re-grout",
+"Tiles (cracked / loose)|B|building|Replace cracked or loose tiles",
+"Mirror|M|general|Re-secure or replace mirror",
+"Towel rails, hooks & roll holder|M|general|Re-fix or replace fittings",
+"Extractor fan / ventilation|M|electrical|Repair or replace fan",
+"Mould & damp|B|building|Treat mould, fix ventilation, repaint with anti-fungal paint",
+"Vanity / cabinet|F|carpentry|Repair or replace vanity at factory",
+"Shower door / curtain|O|supplier|Replace door seal or shower curtain"]},
+custom:{name:"Other area",items:[]}
+};
+const COMMON=["exterior","garden","entrance","reception","lounge","stairs","lift","parking","roof","kitchen","laundryroom","toilets","backofhouse"];
+const COMMON_ON=["exterior","garden","entrance","reception","lounge","stairs","backofhouse"];
+
+/* Suggest who should do the job, based on the maintenance team's buildings and skills */
+function suggest(building,trade,dept){
+  if(dept==="F")return "Factory";
+  if(dept==="B")return "Building section";
+  if(dept==="O")return "Outside supplier";
+  if(trade==="paint")return "Pathy";
+  const kabos=["Hotel Bruxelles","Port View","Braemar","Riverlands"];
+  const dadou=["City Club","City Club Signature","City Club Reserve","Milner","York","Plein"];
+  const paul=["Albert","Wex"];
+  if(kabos.includes(building))return "Kabos";
+  if(trade==="electrical")return "Kabos";
+  if(dadou.includes(building))return "Dadou";
+  if(paul.includes(building))return "Paul";
+  return "To allocate";
+}
+
+/* ===================== LOCAL STORAGE (IndexedDB, falls back to memory) ===================== */
+const Store={db:null,mem:{insp:new Map(),photos:new Map()},
+  async open(){try{this.db=await new Promise((res,rej)=>{const r=indexedDB.open("ccinspect",1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("insp"))d.createObjectStore("insp",{keyPath:"id"});if(!d.objectStoreNames.contains("photos"))d.createObjectStore("photos");};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}catch(e){this.db=null}},
+  _tx(store,mode,fn){return new Promise((res,rej)=>{const t=this.db.transaction(store,mode);const req=fn(t.objectStore(store));t.oncomplete=()=>res(req?req.result:undefined);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);});},
+  async all(){if(!this.db)return[...this.mem.insp.values()];try{return await this._tx("insp","readonly",s=>s.getAll());}catch(e){return[]}},
+  async put(o){const c=clone(o);if(!this.db){this.mem.insp.set(c.id,c);return}try{await this._tx("insp","readwrite",s=>s.put(c));}catch(e){toast("Could not save – storage may be full")}},
+  async del(id){if(!this.db){this.mem.insp.delete(id);return}try{await this._tx("insp","readwrite",s=>s.delete(id));}catch(e){}},
+  async putPhoto(id,data){if(!this.db){this.mem.photos.set(id,data);return}try{await this._tx("photos","readwrite",s=>s.put(data,id));}catch(e){toast("Photo not saved – storage may be full")}},
+  async getPhoto(id){if(!this.db)return this.mem.photos.get(id);try{return await this._tx("photos","readonly",s=>s.get(id));}catch(e){return null}},
+  async delPhoto(id){if(!this.db){this.mem.photos.delete(id);return}try{await this._tx("photos","readwrite",s=>s.delete(id));}catch(e){}}
+};
+
+/* ===================== HELPERS ===================== */
+const $=s=>document.querySelector(s);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fmtDate=s=>{if(!s)return"";const d=new Date(s+"T00:00:00");return isNaN(d)?"":d.toLocaleDateString("en-ZA",{day:"numeric",month:"short",year:"numeric"})};
+const addDays=(s,n)=>{const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const money=n=>"R "+Math.round(n).toLocaleString("en-ZA");
+let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2600)}
+const PROG={open:"Open",progress:"In progress",done:"Fixed"};
+
+function mkItems(type){return T[type].items.map(s=>{const[label,dept,trade,fix]=s.split("|");return{id:uid(),label,dept,trade,fix,status:null,fault:null}})}
+function mkArea(type,group,name){return{id:uid(),type,group,name:name||T[type].name,items:mkItems(type),notes:""}}
+function newFault(item,building){return{desc:"",sev:"M",dept:item.dept,assignee:suggest(building,item.trade,item.dept),cost:"",action:item.fix||"",photos:[],progress:"open",loggedBy:R.me||null}}
+
+/* ===================== STATE ===================== */
+const R={mode:"local",db:null,user:null,assets:null,me:null,canWrite:true,status:"",unsubList:null,unsubAreas:null,loadTimer:null,localList:[]};
+const S={view:"home",list:[],cur:null,curLoaded:true,areaId:null,photos:{},setup:null,delArm:null,filter:"",names:{},prevCache:{},pendingRender:false};
+const dirty={header:false,areas:new Set()};
+
+function area(){return S.cur&&S.cur.areas.find(a=>a.id===S.areaId)}
+function findItem(id){for(const a of S.cur.areas){const it=a.items.find(i=>i.id===id);if(it)return{a,it}}return{}}
+function locName(a){return a.group&&a.group!=="Common areas"?a.group+" – "+a.name:a.name}
+const nm=id=>!id?"":id===R.me?"you":(S.names[id]||(R.host==="netlify"?id:"…"));
+
+function stats(insp){
+  let ok=0,fault=0,na=0,todo=0,cost=0,open=0;const sev={C:0,H:0,M:0,L:0};const faults=[];
+  (insp.areas||[]).forEach(a=>a.items.forEach(it=>{
+    if(it.status==="ok")ok++;else if(it.status==="na")na++;else if(it.status==="fault"){fault++;sev[it.fault.sev]++;cost+=+it.fault.cost||0;if(it.fault.progress!=="done")open++;faults.push({a,it})}else todo++;
+  }));
+  const score=ok+fault?Math.round(ok/(ok+fault)*100):null;
+  return{ok,fault,na,todo,cost,sev,faults,score,open,total:ok+fault+na+todo};
+}
+function summarize(insp){const s=stats(insp);return{ok:s.ok,fault:s.fault,na:s.na,todo:s.todo,cost:s.cost,sev:s.sev,score:s.score,open:s.open,openC:s.faults.filter(x=>x.it.fault.sev==="C"&&x.it.fault.progress!=="done").length}}
+function sumOf(h){return h.summary||(h.areas?summarize(h):{ok:0,fault:0,na:0,todo:0,cost:0,sev:{C:0,H:0,M:0,L:0},score:null,open:0,openC:0})}
+function areaStats(a){let ok=0,f=0,done=0,crit=0;a.items.forEach(i=>{if(i.status)done++;if(i.status==="ok")ok++;if(i.status==="fault"){f++;if(i.fault.sev==="C")crit++}});return{ok,f,done,n:a.items.length,crit,score:ok+f?Math.round(ok/(ok+f)*100):null}}
+function headerOf(i){return{id:i.id,building:i.building,inspector:i.inspector||"",date:i.date,notes:i.notes||"",created:i.created,createdBy:i.createdBy||null,updated:i.updated||Date.now(),updatedBy:i.updatedBy||null,areaOrder:i.areas.map(a=>a.id),summary:summarize(i)}}
+function orderAreas(insp){const o=insp.areaOrder||[];const rank=id=>{const k=o.indexOf(id);return k<0?1e6:k};insp.areas.sort((x,y)=>rank(x.id)-rank(y.id))}
+function sortedList(){return[...S.list].sort((a,b)=>(b.date+(b.created||"")).localeCompare(a.date+(a.created||"")))}
+function previousOf(insp){return sortedList().filter(h=>h.building===insp.building&&h.id!==insp.id&&(h.date<insp.date||(h.date===insp.date&&(h.created||"")<(insp.created||"")))).shift()||null}
+
+/* ===================== PHOTOS ===================== */
+const photoSrc=p=>p.startsWith("a:")?(R.host==="netlify"?"/api/photo/":"/_blob/")+encodeURIComponent(p.slice(2)):(S.photos[p]||"");
+function compress(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const img=new Image();img.onload=()=>{const m=1280;let w=img.width,h=img.height;if(w>m||h>m){const r=Math.min(m/w,m/h);w=Math.round(w*r);h=Math.round(h*r)}const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),"image/jpeg",0.72)};img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u})}
+const blobToData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+async function storePhoto(blob){
+  if(R.mode==="remote"&&R.assets){try{const r=await R.assets.upload(blob);return"a:"+r.id}catch(e){toast("Upload failed – photo kept on this phone only")}}
+  else if(R.mode==="remote")toast("Your access can't upload photos – kept on this phone only");
+  const d=await blobToData(blob);const pid=uid();S.photos[pid]=d;await Store.putPhoto(pid,d);return pid;
+}
+async function loadPhotos(insp){
+  const ids=[];(insp.areas||[]).forEach(a=>a.items.forEach(i=>i.fault&&i.fault.photos.forEach(p=>{if(!p.startsWith("a:"))ids.push(p)})));
+  await Promise.all(ids.filter(id=>!S.photos[id]).map(async id=>{const d=await Store.getPhoto(id);if(d)S.photos[id]=d}));
+}
+
+/* ===================== SAVING ===================== */
+let saveT,flushing=Promise.resolve();
+function touchArea(a){if(a)dirty.areas.add(a.id);dirty.header=true;schedule()}
+function touchHeader(){dirty.header=true;schedule()}
+function schedule(now){clearTimeout(saveT);saveT=setTimeout(()=>{flushing=flushing.then(flush).catch(()=>{})},now?0:600)}
+async function writeRetry(ref,data){
+  try{await ref.set(data);return true}catch(e){
+    const c=e&&e.code;
+    if(c==="unavailable"){await sleep(400+Math.random()*900);try{await ref.set(data);return true}catch(e2){}}
+    if(c==="invalid_argument"&&R.canWrite){R.canWrite=false;toast("You have view-only access – changes not saved");render();return false}
+    if(c==="quota_exceeded"){toast("Shared storage is full: "+(e.message||""));return false}
+    toast("Save failed – check your connection");return false}
+}
+async function flush(){
+  const insp=S.cur;if(!insp||(!dirty.header&&!dirty.areas.size))return;
+  insp.updated=Date.now();insp.updatedBy=R.me||null;insp.areaOrder=insp.areas.map(a=>a.id);
+  if(R.mode==="local"){dirty.areas.clear();dirty.header=false;await Store.put(insp);const k=S.list.findIndex(x=>x.id===insp.id);if(k>=0)S.list[k]=insp;else S.list.push(insp);return}
+  if(!R.canWrite){dirty.areas.clear();dirty.header=false;return}
+  const ids=[...dirty.areas];dirty.areas.clear();dirty.header=false;
+  for(const id of ids){const a=insp.areas.find(x=>x.id===id);if(a)await writeRetry(R.db.doc(`inspections/${insp.id}/areas/${id}`),clone(a))}
+  await writeRetry(R.db.doc(`inspections/${insp.id}`),headerOf(insp));
+}
+
+/* ===================== SHARED (multi-user) MODE ===================== */
+async function initRemote(){
+  if(!(window.claude&&window.claude.use))return;
+  let db=null;try{db=await window.claude.use("db")}catch(e){}
+  if(!db)return;
+  R.db=db;R.mode="remote";
+  try{R.user=await window.claude.use("user")}catch(e){}
+  try{R.assets=await window.claude.use("assets")}catch(e){}
+  if(R.user){try{R.me=await R.user.id()}catch(e){}try{if(await R.user.can("data.write")===false)R.canWrite=false}catch(e){}}
+  startRemote();
+}
+function startRemote(){
+  const db=R.db;
+  R.localList=S.list.filter(x=>x.areas);S.list=[];R.status="loading";
+  if(S.cur){S.cur=null;S.view="home"}
+  render();
+  R.loadTimer=setTimeout(()=>{if(R.status==="loading"){R.status="slow";render()}},10000);
+  R.unsubList=db.collection("inspections").onSnapshot(snap=>{
+    S.list=snap.docs.map(d=>({...d.data()}));
+    if(!snap.metadata.fromCache){clearTimeout(R.loadTimer);R.status="ok"}
+    if(S.cur&&!dirty.header){const h=S.list.find(x=>x.id===S.cur.id);if(h){S.cur.notes=h.notes;S.cur.inspector=h.inspector;S.cur.areaOrder=h.areaOrder;S.cur.updated=h.updated;S.cur.updatedBy=h.updatedBy;orderAreas(S.cur)}}
+    softRender();
+  },err=>{clearTimeout(R.loadTimer);R.status="error";render()});
+}
+function openRemote(h){
+  if(R.unsubAreas){R.unsubAreas();R.unsubAreas=null}
+  S.cur={...clone(h),areas:[]};S.curLoaded=false;
+  R.unsubAreas=R.db.collection(`inspections/${h.id}/areas`).onSnapshot(snap=>{
+    if(!S.cur||S.cur.id!==h.id)return;
+    snap.docChanges().forEach(ch=>{
+      const id=ch.doc.id;if(dirty.areas.has(id))return;
+      const k=S.cur.areas.findIndex(a=>a.id===id);
+      if(ch.type==="removed"){if(k>=0)S.cur.areas.splice(k,1);return}
+      const a=clone(ch.doc.data());if(k>=0)S.cur.areas[k]=a;else S.cur.areas.push(a);
+    });
+    orderAreas(S.cur);
+    if(!snap.metadata.fromCache||snap.size)S.curLoaded=true;
+    softRender();
+  },err=>{S.curLoaded=true;toast("Could not load this inspection");render()});
+}
+function closeCur(){if(R.unsubAreas){R.unsubAreas();R.unsubAreas=null}S.cur=null}
+async function loadFull(h){
+  if(h.areas)return h;
+  if(S.prevCache[h.id])return S.prevCache[h.id];
+  try{const snap=await R.db.collection(`inspections/${h.id}/areas`).get();const full={...clone(h),areas:snap.docs.map(d=>clone(d.data()))};orderAreas(full);S.prevCache[h.id]=full;return full}catch(e){return null}
+}
+async function deleteInspection(id){
+  if(R.mode==="local"){const i=S.list.find(x=>x.id===id);if(i)(i.areas||[]).forEach(a=>a.items.forEach(it=>it.fault&&it.fault.photos.forEach(p=>Store.delPhoto(p))));await Store.del(id);S.list=S.list.filter(x=>x.id!==id);return}
+  try{const snap=await R.db.collection(`inspections/${id}/areas`).get();for(const d of snap.docs)await R.db.doc(`inspections/${id}/areas/${d.id}`).delete();await R.db.doc(`inspections/${id}`).delete()}catch(e){toast(e&&e.code==="invalid_argument"?"Your access can't delete":"Delete failed")}
+}
+async function uploadLocal(){
+  let n=0;for(const i of R.localList){
+    toast(`Uploading ${i.building} ${fmtDate(i.date)}...`);
+    await loadPhotos(i);const c=clone(i);
+    for(const a of c.areas)for(const it of a.items)if(it.fault){const out=[];for(const p of it.fault.photos){if(!p.startsWith("a:")&&S.photos[p]&&R.assets){try{const b=await (await fetch(S.photos[p])).blob();const r=await R.assets.upload(b);out.push("a:"+r.id);continue}catch(e){}}out.push(p)}it.fault.photos=out;if(!it.fault.progress)it.fault.progress="open"}
+    let ok=true;for(const a of c.areas)ok=(await writeRetry(R.db.doc(`inspections/${c.id}/areas/${a.id}`),a))&&ok;
+    ok=(await writeRetry(R.db.doc(`inspections/${c.id}`),headerOf(c)))&&ok;
+    if(ok){await Store.del(i.id);n++}
+  }
+  R.localList=(await Store.all()).filter(x=>x.areas);toast(n+" inspection(s) now shared");render();
+}
+async function resolveNames(){
+  if(!R.user)return;const ids=new Set();
+  S.list.forEach(h=>{ids.add(h.updatedBy);ids.add(h.createdBy)});
+  if(S.cur)S.cur.areas.forEach(a=>a.items.forEach(it=>{if(it.fault){ids.add(it.fault.loggedBy);ids.add(it.fault.progressBy)}}));
+  const need=[...ids].filter(x=>x&&x!==R.me&&!(x in S.names));if(!need.length)return;
+  need.forEach(id=>S.names[id]="…");
+  try{const ps=await R.user.profiles(need);need.forEach(id=>S.names[id]=(ps&&ps[id]&&ps[id].name)||"Someone")}catch(e){need.forEach(id=>S.names[id]="Someone")}
+  softRender();
+}
+
+/* ===================== COMPARISON WITH PREVIOUS INSPECTION ===================== */
+const ikey=(a,it)=>a.group+"|"+a.name+"|"+it.label;
+function compare(cur,prev){
+  const pm=new Map();prev.areas.forEach(a=>a.items.forEach(it=>pm.set(ikey(a,it),{a,it})));
+  const r={fixed:[],newF:[],still:[],unchecked:[],repeatIds:new Set()};const seen=new Set();
+  cur.areas.forEach(a=>a.items.forEach(it=>{const k=ikey(a,it);seen.add(k);const p=pm.get(k);const pf=p&&p.it.status==="fault";
+    if(it.status==="fault"){if(pf){r.still.push({a,it,p});r.repeatIds.add(it.id)}else r.newF.push({a,it})}
+    else if(pf&&it.status==="ok")r.fixed.push({a,it,p});
+    else if(pf)r.unchecked.push({a:p.a,it:p.it})}));
+  pm.forEach((v,k)=>{if(!seen.has(k)&&v.it.status==="fault")r.unchecked.push(v)});
+  const pa=new Map();prev.areas.forEach(a=>pa.set(a.group+"|"+a.name,areaStats(a)));
+  r.areas=cur.areas.map(a=>({a,now:areaStats(a),before:pa.get(a.group+"|"+a.name)||null}));
+  r.prevScore=stats(prev).score;r.curScore=stats(cur).score;
+  return r;
+}
+const delta=(now,before)=>{if(now==null||before==null)return"";const d=now-before;return d===0?`<span class="dl">±0</span>`:`<span class="dl ${d>0?"up":"down"}">${d>0?"▲":"▼"} ${Math.abs(d)}</span>`};
+
+/* ===================== RENDER ===================== */
+function typing(){const a=document.activeElement;return a&&a.closest&&a.closest("#app")&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
+function softRender(){if(typing()){S.pendingRender=true;return}render()}
+document.addEventListener("focusout",()=>setTimeout(()=>{if(S.pendingRender&&!typing()){S.pendingRender=false;render()}},50));
+
+function render(){
+  const v=S.view;let h="";
+  if(v==="login")h=vLogin();else if(v==="home")h=vHome();else if(v==="setup")h=vSetup();else if(v==="insp")h=vInsp();else if(v==="area")h=vArea();else if(v==="report")h=vReport();
+  $("#app").innerHTML=h;
+  if(!R.canWrite)document.querySelectorAll("#app [data-w]").forEach(el=>el.disabled=true);
+  setTimeout(resolveNames,0);
+}
+
+function modeBanner(){
+  if(R.mode==="remote"){
+    const st=R.status==="loading"?"Loading shared inspections…":R.status==="slow"?"Can't reach shared data yet – showing what has loaded":R.status==="error"?"Shared data unavailable right now":"Shared – everyone with access sees updates live";
+    return`<div class="mode ${R.status==="ok"?"live":"warn"}"><i></i>${st}${R.canWrite?"":" · <b>view only</b>"}</div>`}
+  return`<div class="mode warn"><i></i>Saved on this device only</div>`;
+}
+
+function vLogin(){
+  return`<div class="top"><h1>City Club Premises Inspection<small>Sign in to continue</small></h1></div>
+  <div class="wrap"><div class="card">
+    ${R.configured===false?`<p style="color:var(--bad)"><b>Setup not finished:</b> add a TEAM_PIN in Netlify (Site configuration → Environment variables), then redeploy.</p>`:""}
+    <label class="f" style="margin-top:0">Your name</label><input type="text" id="lgName" value="${esc(S.lgName??lsGet("name"))}" placeholder="e.g. Nadiege" autocomplete="name">
+    <label class="f">Team PIN</label><input type="password" id="lgPin" inputmode="numeric" autocomplete="current-password" placeholder="PIN">
+    ${S.loginErr?`<p style="color:var(--bad);margin:8px 0 0">${esc(S.loginErr)}</p>`:""}
+  </div><button class="btn pri big" data-a="login">Sign in</button></div>`;
+}
+function vHome(){
+  const list=sortedList();
+  // overview per building
+  const by={};list.forEach(h=>{(by[h.building]=by[h.building]||[]).push(h)});
+  const tot={open:0,openC:0};list.forEach(h=>{const s=sumOf(h);tot.open+=s.open||0;tot.openC+=s.openC||0});
+  const ov=Object.keys(by).sort().map(b=>{const[l,p]=by[b];const s=sumOf(l),ps=p?sumOf(p):null;const open=by[b].reduce((t,h)=>t+(sumOf(h).open||0),0);
+    return`<button class="bcard ${S.filter===b?"on":""}" data-a="filter" data-k="${esc(b)}"><b>${esc(b)}</b>
+    <span class="sc">${s.score==null?"—":s.score+"%"} ${ps?delta(s.score,ps.score):""}</span>
+    <small>Last ${fmtDate(l.date)}${open?` · <em>${open} open</em>`:""}</small></button>`}).join("");
+  const shown=S.filter?list.filter(h=>h.building===S.filter):list;
+  const rows=shown.map(i=>{const s=sumOf(i);const p=previousOf(i);const ps=p?sumOf(p):null;return`<div class="li" data-a="open" data-id="${esc(i.id)}">
+    <div class="grow"><div class="t">${esc(i.building)} <span class="muted" style="font-weight:400">· ${fmtDate(i.date)}</span></div>
+    <div class="muted" style="font-size:12.5px">${esc(i.inspector||"—")}${i.updatedBy&&R.mode==="remote"?` · last change by ${esc(nm(i.updatedBy))}`:""}</div></div>
+    <span class="sc">${s.score==null?"—":s.score+"%"}${ps?delta(s.score,ps.score):""}</span>
+    ${s.openC?`<span class="badge C">${s.openC}</span>`:""}<span class="badge ${s.open?"bad":"ok"}">${s.open} open</span>
+    <button class="btn sm danger" data-a="del" data-w data-id="${esc(i.id)}">${S.delArm===i.id?"Sure?":"✕"}</button></div>`}).join("");
+  return`<div class="top"><h1>City Club Premises Inspection<small>${R.host==="netlify"&&R.me?"Signed in as "+esc(R.me):"Walk-through · faults · photos · action plan"}</small></h1>${R.host==="netlify"?`<button class="ib" data-a="signout">Sign out</button>`:""}</div>
+  <div class="wrap">${modeBanner()}
+    ${R.canWrite?`<button class="btn pri big" data-a="new">+ Start new inspection</button>`:""}
+    ${R.mode==="remote"&&R.localList.length&&R.canWrite?`<div class="card note"><b>${R.localList.length} inspection(s) saved on this phone only.</b> Share them so everyone can see them.<div style="margin-top:8px"><button class="btn sm pri" data-a="uploadLocal">Share them now</button></div></div>`:""}
+    ${list.length?`<h3>Overview</h3><div class="kp2"><div><b>${tot.open}</b><span>open faults</span></div><div><b style="color:var(--C)">${tot.openC}</b><span>critical open</span></div><div><b>${list.length}</b><span>inspections</span></div></div>
+    <div class="bgrid">${ov}</div>`:""}
+    <h3>${S.filter?esc(S.filter)+` inspections <button class="btn sm" data-a="filter" data-k="">Show all</button>`:"Inspections"}</h3>
+    <div class="card list" style="padding:0">${rows||`<div class="li muted" style="cursor:default">${R.status==="loading"?"Loading…":"No inspections yet."}</div>`}</div>
+    ${S.canInstall?`<div class="card"><div class="row"><div class="grow"><b>Use it as a desktop app</b><div class="muted" style="font-size:13px">Its own window and icon on this computer</div></div><button class="btn pri" data-a="install">${S.canInstall==="installed"?"Open app":"Install"}</button></div></div>`:""}
+    ${R.mode==="local"?`<div class="card noprint"><h2>Backup & move between phones</h2>
+      <p class="muted" style="margin-top:0;font-size:13.5px">This copy saves on this device only. Export a backup to move inspections to another phone.</p>
+      <div class="row"><button class="btn sm" data-a="backup">Export backup</button>
+      <label class="btn sm">Import backup<input type="file" accept="application/json,.json" data-imp hidden></label></div></div>`:""}
+  </div>`;
+}
+
+function vSetup(){
+  const s=S.setup;const last=s.building&&sortedList().find(h=>h.building===s.building);
+  return`<div class="top"><button class="ib" data-a="home">‹</button><h1>New inspection</h1></div>
+  <div class="wrap"><div class="card">
+    <label class="f">Property</label>
+    <select data-s="building">${BUILDINGS.map(b=>`<option ${b===s.building?"selected":""}>${esc(b)}</option>`).join("")}</select>
+    ${last?`<p class="muted" style="font-size:13px;margin:6px 0 0">Previous inspection: ${fmtDate(last.date)} – the report will compare with it.</p>`:""}
+    <div class="g2"><div><label class="f">Inspector</label><input type="text" data-s="inspector" value="${esc(s.inspector)}" placeholder="Name"></div>
+    <div><label class="f">Date</label><input type="date" data-s="date" value="${esc(s.date)}"></div></div>
+    <label class="f">Common areas to inspect</label>
+    <div class="chips">${COMMON.map(k=>`<button class="chip ${s.areas.includes(k)?"on":""}" data-a="togArea" data-k="${k}">${esc(T[k].name)}</button>`).join("")}</div>
+    <label class="f">Passages to rooms – type each floor (a passage checklist is added per floor)</label>
+    <input type="text" data-s="floors" value="${esc(s.floors)}" placeholder="e.g. Ground, 1, 2, 3">
+    <label class="f">Rooms to inspect (separate with commas – you can add more later)</label>
+    <input type="text" data-s="rooms" value="${esc(s.rooms)}" placeholder="e.g. 101, 102, 205, 12A">
+    ${last?`<button class="btn sm" style="margin-top:8px" data-a="sameRooms">Use same areas, floors & rooms as last time</button>`:""}
+    <p class="muted" style="font-size:13px;margin:6px 0 0">Each room gets a bedroom and a bathroom checklist.</p>
+  </div>
+  <button class="btn pri big" data-a="create">Start inspection</button></div>`;
+}
+
+function vInsp(){
+  const i=S.cur;if(!i){S.view="home";return vHome()}
+  const s=stats(i);
+  const done=s.total?Math.round((s.total-s.todo)/s.total*100):0;
+  const groups={};i.areas.forEach(a=>{(groups[a.group]=groups[a.group]||[]).push(a)});
+  let body="";
+  Object.keys(groups).forEach(g=>{
+    body+=`<div class="grp">${esc(g==="Floors"?"Passages to rooms (per floor)":g)}</div>`;
+    groups[g].forEach(a=>{const st=areaStats(a);
+      body+=`<div class="li" data-a="area" data-id="${esc(a.id)}"><div class="grow"><div class="t">${esc(a.name)}</div>
+      <div class="prog"><i style="width:${st.n?st.done/st.n*100:0}%"></i></div></div>
+      <span class="muted" style="font-size:12.5px">${st.done}/${st.n}</span>
+      ${st.crit?`<span class="badge C">${st.crit}</span>`:""}${st.f?`<span class="badge bad">${st.f} fault${st.f>1?"s":""}</span>`:st.n&&st.done===st.n?`<span class="badge ok">OK</span>`:""}</div>`});
+  });
+  return`<div class="top"><button class="ib" data-a="home">‹</button><h1>${esc(i.building)}<small>${fmtDate(i.date)} · ${esc(i.inspector||"")}</small></h1></div>
+  <div class="wrap">${modeBanner()}
+    ${!S.curLoaded?`<div class="card muted">Loading inspection…</div>`:`
+    <div class="card"><div class="row"><div class="grow"><b>${done}% checked</b> <span class="muted">· ${s.fault} faults · ${s.open} open · ${s.sev.C} critical</span></div>${s.score!==null?`<span class="badge ${s.score>=85?"ok":"bad"}">Score ${s.score}%</span>`:""}</div>
+    <div class="prog"><i style="width:${done}%"></i></div>${i.updatedBy&&R.mode==="remote"?`<div class="muted" style="font-size:12px;margin-top:6px">Last change by ${esc(nm(i.updatedBy))}</div>`:""}</div>
+    ${!i.areas.some(a=>a.group==="Floors")&&R.canWrite?`<div class="card note"><b>No passages to rooms added yet.</b> Tap the floors this building has:<div class="chips" style="margin-top:8px">${["Ground","1","2","3","4","5"].map(f=>`<button class="chip" data-a="quickFloor" data-k="${f}">+ ${f==="Ground"?"Ground floor":"Floor "+f}</button>`).join("")}</div></div>`:""}
+    <div class="card list" style="padding:0;overflow:hidden">${body}</div>
+    ${R.canWrite?`<div class="card"><label class="f" style="margin-top:0">Add rooms</label>
+      <div class="row"><input type="text" class="grow" id="addRoom" placeholder="Room numbers, e.g. 14, 15"><button class="btn" data-a="addRoom">Add</button></div>
+      <label class="f">Add passages to rooms (one per floor)</label>
+      <div class="row"><input type="text" class="grow" id="addFloor" placeholder="Floor, e.g. 3, 4"><button class="btn" data-a="addFloor">Add</button></div>
+      ${COMMON.filter(k=>!i.areas.some(a=>a.type===k&&a.group==="Common areas")).length?`<label class="f">Add common area</label><div class="chips">${COMMON.filter(k=>!i.areas.some(a=>a.type===k&&a.group==="Common areas")).map(k=>`<button class="chip" data-a="addCommon" data-k="${k}">+ ${esc(T[k].name)}</button>`).join("")}</div>`:""}
+      <label class="f">Add another area (your own name)</label>
+      <div class="row"><input type="text" class="grow" id="addCustom" placeholder="e.g. Kitchen, Roof deck, Parking"><button class="btn" data-a="addCustom">Add</button></div>
+      <label class="f">General notes for the report</label>
+      <textarea data-g="notes" data-w placeholder="Overall impression, staff on duty, anything else...">${esc(i.notes||"")}</textarea>
+    </div>`:""}`}
+  </div>
+  <div class="bar"><div class="in"><button class="btn pri big" data-a="report">View report & action plan</button></div></div>`;
+}
+
+function progSel(it){const f=it.fault;return`<select class="prog-sel ${f.progress||"open"}" data-prog="${esc(it.id)}" data-w>${Object.keys(PROG).map(k=>`<option value="${k}" ${(f.progress||"open")===k?"selected":""}>${PROG[k]}</option>`).join("")}</select>`}
+
+function vArea(){
+  const a=area(),i=S.cur;if(!a){S.view="insp";return vInsp()}
+  const idx=i.areas.indexOf(a),next=i.areas[idx+1];
+  const items=a.items.map(it=>{
+    let fb="";
+    if(it.status==="fault"){const f=it.fault;
+      fb=`<div class="fbox">
+      <div class="row" style="justify-content:space-between"><span class="muted" style="font-size:12.5px">${f.loggedBy&&R.mode==="remote"?"Logged by "+esc(nm(f.loggedBy)):""}</span>${progSel(it)}</div>
+      <label class="f" style="margin-top:6px">What is wrong?</label>
+      <textarea data-ff="desc" data-w data-id="${esc(it.id)}" placeholder="Describe the fault...">${esc(f.desc)}</textarea>
+      <label class="f">Photos</label>
+      <div class="photos">${f.photos.map(p=>`<div class="ph">${photoSrc(p)?`<img src="${esc(photoSrc(p))}" data-a="zoom" data-p="${esc(p)}" alt="">`:""}${R.canWrite?`<button data-a="rmPhoto" data-id="${esc(it.id)}" data-p="${esc(p)}">×</button>`:""}</div>`).join("")}
+        ${R.canWrite?`<label class="addph">📷<span>Add photo</span><input type="file" accept="image/*" capture="environment" multiple data-photo="${esc(it.id)}"></label>`:""}</div>
+      <label class="f">How urgent?</label>
+      <div class="sev">${Object.keys(SEV).map(k=>`<button class="${k} ${f.sev===k?"on":""}" data-a="sev" data-w data-id="${esc(it.id)}" data-k="${k}">${SEV[k].name}<small>${SEV[k].hint}</small></button>`).join("")}</div>
+      <div class="g2"><div><label class="f">Send to</label><select data-ff="dept" data-w data-id="${esc(it.id)}">${Object.keys(DEPTS).map(k=>`<option value="${k}" ${f.dept===k?"selected":""}>${DEPTS[k].name}</option>`).join("")}</select></div>
+      <div><label class="f">Assign to</label><select data-ff="assignee" data-w data-id="${esc(it.id)}">${[...new Set([...STAFF,f.assignee])].map(s=>`<option ${s===f.assignee?"selected":""}>${esc(s)}</option>`).join("")}</select></div></div>
+      <label class="f">Recommended action</label>
+      <textarea data-ff="action" data-w data-id="${esc(it.id)}">${esc(f.action)}</textarea>
+      <label class="f">Estimated cost (R, optional)</label>
+      <input type="number" inputmode="decimal" data-ff="cost" data-w data-id="${esc(it.id)}" value="${esc(f.cost)}" placeholder="0">
+      </div>`}
+    return`<div class="item ${it.status||""}"><div class="row"><div class="grow lbl">${esc(it.label)}</div>
+      <div class="tri"><button class="ok ${it.status==="ok"?"on":""}" data-a="st" data-w data-id="${esc(it.id)}" data-k="ok">OK</button>
+      <button class="fault ${it.status==="fault"?"on":""}" data-a="st" data-w data-id="${esc(it.id)}" data-k="fault">Fault</button>
+      <button class="na ${it.status==="na"?"on":""}" data-a="st" data-w data-id="${esc(it.id)}" data-k="na">N/A</button></div></div>${fb}</div>`}).join("");
+  return`<div class="top"><button class="ib" data-a="back">‹</button><h1>${esc(a.name)}<small>${esc(a.group)} · ${esc(i.building)}</small></h1>${R.canWrite?`<button class="ib" data-a="allOk">All rest OK</button>`:""}</div>
+  <div class="wrap">${items||`<p class="muted">No checklist for this area – add the faults you find below.</p>`}
+    ${R.canWrite?`<div class="card"><label class="f" style="margin-top:0">Fault not on the list?</label>
+    <div class="row"><input type="text" class="grow" id="addItem" placeholder="e.g. Broken luggage rack"><button class="btn" data-a="addItem">Add fault</button></div>
+    <label class="f">Notes for this area</label><textarea data-an="notes" data-w>${esc(a.notes)}</textarea></div>`:a.notes?`<div class="card"><b>Notes:</b> ${esc(a.notes)}</div>`:""}
+  </div>
+  <div class="bar"><div class="in"><button class="btn" data-a="back">Areas</button>${next?`<button class="btn pri grow" data-a="area" data-id="${esc(next.id)}">Next: ${esc(locName(next))} ›</button>`:`<button class="btn pri grow" data-a="report">Finish – view report ›</button>`}</div></div>`;
+}
+
+/* ===================== REPORT ===================== */
+function vReport(){
+  const i=S.cur,s=stats(i);
+  const ph=previousOf(i);const prev=ph?S.prevCache[ph.id]||(ph.areas?ph:null):null;
+  const cmp=prev?compare(i,prev):null;
+  const fl=s.faults.map(({a,it})=>({a,it,f:it.fault,due:addDays(i.date,SEV[it.fault.sev].due)}));
+  const order={C:0,H:1,M:2,L:3};
+  fl.sort((x,y)=>order[x.f.sev]-order[y.f.sev]||x.f.dept.localeCompare(y.f.dept));
+  const openFl=fl.filter(x=>x.f.progress!=="done");
+  const ooo=[...new Set(openFl.filter(x=>x.f.sev==="C"&&x.a.group.startsWith("Room")).map(x=>x.a.group))];
+  const byDept={};openFl.forEach(x=>{(byDept[x.f.dept]=byDept[x.f.dept]||[]).push(x)});
+  const byPerson={};(byDept.M||[]).forEach(x=>{(byPerson[x.f.assignee]=byPerson[x.f.assignee]||[]).push(x)});
+
+  const kf=[];
+  if(cmp)kf.push(`Since the last inspection (${fmtDate(prev.date)}): <b>${cmp.fixed.length} fixed</b>, <b>${cmp.newF.length} new</b>, <b>${cmp.still.length} still not fixed</b>.`);
+  if(ooo.length)kf.push(`<b>${ooo.length} room${ooo.length>1?"s":""} should be closed (out of order) until critical faults are fixed:</b> ${ooo.map(esc).join(", ")}.`);
+  const cOpen=openFl.filter(x=>x.f.sev==="C").length;
+  if(cOpen)kf.push(`<b>${cOpen} critical</b> fault${cOpen>1?"s need":" needs"} action within 24 hours.`);
+  Object.keys(DEPTS).forEach(k=>{const n=(byDept[k]||[]).length;if(n){const c=(byDept[k]||[]).reduce((t,x)=>t+(+x.f.cost||0),0);kf.push(`<b>${DEPTS[k].name}:</b> ${n} open item${n>1?"s":""}${c?` (est. ${money(c)})`:""}.`)}});
+  const fixedNow=fl.length-openFl.length;if(fixedNow)kf.push(`${fixedNow} fault${fixedNow>1?"s have":" has"} already been marked fixed.`);
+  const worst=i.areas.map(a=>({a,st:areaStats(a)})).filter(x=>x.st.f).sort((x,y)=>y.st.f-x.st.f).slice(0,3);
+  if(worst.length)kf.push(`Areas needing most attention: ${worst.map(x=>esc(locName(x.a))+" ("+x.st.f+")").join(", ")}.`);
+  if(s.todo)kf.push(`<span style="color:var(--bad)">${s.todo} checklist item${s.todo>1?"s were":" was"} not checked – inspection incomplete.</span>`);
+  if(!s.fault&&!s.todo)kf.push("No faults found. Premises in good order.");
+
+  const card=x=>{const rep=cmp&&cmp.repeatIds.has(x.it.id);const pg=x.f.progress||"open";return`<div class="fc ${x.f.sev} ${pg==="done"?"isdone":""}"><div class="row"><div class="grow"><b>${esc(locName(x.a))}: ${esc(x.it.label)}</b></div>${rep?`<span class="badge rep">Repeat</span>`:""}<span class="badge ${x.f.sev}">${SEV[x.f.sev].name}</span></div>
+    ${x.f.desc?`<div>${esc(x.f.desc)}</div>`:""}
+    <div class="act"><b>Action:</b> ${esc(x.f.action||"—")}</div>
+    <div class="meta">${DEPTS[x.f.dept].name}${["Factory","Building section","Outside supplier"].includes(x.f.assignee)?"":" · "+esc(x.f.assignee)} · Due ${fmtDate(x.due)}${x.f.cost?` · Est. ${money(+x.f.cost)}`:""}${rep?` · also found ${fmtDate(prev.date)}`:""}</div>
+    <div class="row" style="margin-top:6px"><span class="pstat ${pg}">${PROG[pg]}${x.f.progressBy&&R.mode==="remote"&&pg!=="open"?" · "+esc(nm(x.f.progressBy)):""}${x.f.progressAt&&pg==="done"?" · "+fmtDate(x.f.progressAt):""}</span><span class="grow"></span><span class="noprint">${R.canWrite?progSel(x.it):""}</span></div>
+    ${x.f.photos.length?`<div class="photos">${x.f.photos.map(p=>photoSrc(p)?`<img src="${esc(photoSrc(p))}" data-a="zoom" data-p="${esc(p)}" alt="">`:"").join("")}</div>`:""}</div>`};
+
+  let plan="";
+  Object.keys(SEV).forEach(k=>{const g=fl.filter(x=>x.f.sev===k);if(g.length)plan+=`<h4>${SEV[k].long} (${g.length})</h4>`+g.map(card).join("")});
+
+  const tbl=(rows,cols)=>`<table><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr>${rows}</table>`;
+  let dept="";
+  if(byDept.M){dept+=`<h4>${DEPTS.M.name} – jobs by person</h4>`;
+    Object.keys(byPerson).sort().forEach(p=>{dept+=`<div style="margin:8px 0 4px;font-weight:600">${esc(p)} (${byPerson[p].length})</div>`+
+      tbl(byPerson[p].map(x=>`<tr><td>${esc(locName(x.a))}</td><td>${esc(x.it.label)}${x.f.desc?" – "+esc(x.f.desc):""}</td><td>${esc(x.f.action)}</td><td><span class="badge ${x.f.sev}">${SEV[x.f.sev].name}</span><br>${fmtDate(x.due)}</td></tr>`).join(""),["Location","Fault","Action","Due"])})}
+  if(byDept.B)dept+=`<h4>${DEPTS.B.name}</h4>`+tbl(byDept.B.map(x=>`<tr><td>${esc(locName(x.a))}</td><td>${esc(x.it.label)}${x.f.desc?" – "+esc(x.f.desc):""}</td><td>${esc(x.f.action)}</td><td>${fmtDate(x.due)}</td><td>${x.f.cost?money(+x.f.cost):""}</td></tr>`).join(""),["Location","Fault","Scope of work","Due","Est."]);
+  if(byDept.F)dept+=`<h4>${DEPTS.F.name} – production / repair list</h4>`+tbl(byDept.F.map(x=>`<tr><td>${esc(x.it.label)}</td><td>${esc(locName(x.a))}</td><td>${esc(x.f.action)}${x.f.desc?"<br><span class='muted'>"+esc(x.f.desc)+"</span>":""}</td><td>${fmtDate(x.due)}</td></tr>`).join(""),["Item","For","Make / repair","Needed by"]);
+  if(byDept.O)dept+=`<h4>${DEPTS.O.name} – quotes / purchases</h4>`+tbl(byDept.O.map(x=>`<tr><td>${esc(x.it.label)}</td><td>${esc(locName(x.a))}</td><td>${esc(x.f.action)}</td><td>${fmtDate(x.due)}</td><td>${x.f.cost?money(+x.f.cost):""}</td></tr>`).join(""),["Item","Location","Buy / contractor","Needed by","Est."]);
+
+  let changes="";
+  if(ph&&!prev)changes=`<h2>Changes since last inspection</h2><p class="muted">Loading the previous inspection (${fmtDate(ph.date)})…</p>`;
+  else if(cmp){
+    const li=(arr,fn)=>arr.length?`<ul class="findings">${arr.map(fn).join("")}</ul>`:`<p class="muted">None.</p>`;
+    changes=`<h2>Changes since last inspection (${fmtDate(prev.date)})</h2>
+    <div class="kpis"><div class="kpi"><b>${cmp.curScore==null?"—":cmp.curScore+"%"} ${delta(cmp.curScore,cmp.prevScore)}</b><span>Score (was ${cmp.prevScore==null?"—":cmp.prevScore+"%"})</span></div>
+    <div class="kpi"><b style="color:var(--ok)">${cmp.fixed.length}</b><span>Fixed since last time</span></div>
+    <div class="kpi"><b style="color:var(--H)">${cmp.newF.length}</b><span>New faults</span></div>
+    <div class="kpi"><b style="color:var(--C)">${cmp.still.length}</b><span>Still not fixed</span></div></div>
+    <h4>Still not fixed (found on both inspections)</h4>${li(cmp.still,x=>`<li><b>${esc(locName(x.a))}:</b> ${esc(x.it.label)}${x.it.fault.desc?" – "+esc(x.it.fault.desc):""}${x.p.it.fault&&x.p.it.fault.progress==="done"?` <span class="badge rep">was marked fixed – came back</span>`:""}</li>`)}
+    <h4>Fixed since last time</h4>${li(cmp.fixed,x=>`<li><b>${esc(locName(x.a))}:</b> ${esc(x.it.label)}</li>`)}
+    <h4>New faults</h4>${li(cmp.newF,x=>`<li><b>${esc(locName(x.a))}:</b> ${esc(x.it.label)} <span class="badge ${x.it.fault.sev}">${SEV[x.it.fault.sev].name}</span></li>`)}
+    ${cmp.unchecked.length?`<h4>Previous faults not re-checked this time (${cmp.unchecked.length})</h4>${li(cmp.unchecked,x=>`<li><b>${esc(locName(x.a))}:</b> ${esc(x.it.label)}</li>`)}`:""}`;
+  }
+
+  const areaRows=(cmp?cmp.areas:i.areas.map(a=>({a,now:areaStats(a),before:null}))).map(({a,now,before})=>`<tr><td>${esc(locName(a))}</td><td>${now.done}/${now.n}</td><td>${now.f}</td><td>${now.score===null?"—":now.score+"%"}</td>${cmp?`<td>${before&&before.score!=null?before.score+"% "+delta(now.score,before.score):"—"}</td>`:""}<td>${esc(a.notes)}</td></tr>`).join("");
+
+  return`<div class="top noprint"><button class="ib" data-a="backInsp">‹</button><h1>Report<small>${esc(i.building)} · ${fmtDate(i.date)}</small></h1></div>
+  <div class="wrap">
+  <div class="row noprint" style="margin-bottom:12px;flex-wrap:wrap">
+    <button class="btn pri" data-a="dlRep">Download report</button>
+    <button class="btn" data-a="print">Print</button>
+    <button class="btn" data-a="csv">Export jobs (CSV)</button>
+    <button class="btn" data-a="copyMsg">Copy maintenance message</button>
+  </div>
+  <div class="rep">
+    <h1>Premises Inspection Report</h1>
+    <div class="muted">City Club Prop · <b style="color:var(--ink)">${esc(i.building)}</b> · ${fmtDate(i.date)} · Inspected by ${esc(i.inspector||"—")}</div>
+    <div class="kpis">
+      <div class="kpi"><b>${s.score===null?"—":s.score+"%"}${cmp?" "+delta(cmp.curScore,cmp.prevScore):""}</b><span>Condition score</span></div>
+      <div class="kpi"><b>${s.fault}</b><span>Faults found · ${s.open} open</span></div>
+      <div class="kpi"><b style="color:var(--C)">${cOpen}</b><span>Critical open (24 hrs)</span></div>
+      <div class="kpi"><b>${s.cost?money(s.cost):"—"}</b><span>Estimated cost</span></div>
+    </div>
+    <h2>Key findings</h2><ul class="findings">${kf.map(x=>`<li>${x}</li>`).join("")}</ul>
+    ${i.notes?`<p><b>Inspector's notes:</b> ${esc(i.notes)}</p>`:""}
+    ${changes}
+    ${fl.length?`<h2>Recommended action plan</h2>${plan}${dept?`<h2>Open work by department</h2>${dept}`:""}`:""}
+    <h2>Area summary</h2>${tbl(areaRows,["Area","Checked","Faults","Score",...(cmp?["Last time"]:[]),"Notes"])}
+    <div class="sign"><div>Inspector signature</div><div>Manager approval</div></div>
+  </div></div>`;
+}
+
+function jobsCSV(){
+  const i=S.cur,ph=previousOf(i),prev=ph&&(S.prevCache[ph.id]||(ph.areas?ph:null)),cmp=prev?compare(i,prev):null;
+  const rows=[["Job ID","Inspection date","Building","Area","Location","Item","Fault description","Severity","Due by","Department","Assigned to","Recommended action","Est. cost (R)","Status","Repeat fault","Photos"]];
+  stats(i).faults.forEach(({a,it})=>{const f=it.fault;rows.push([it.id,i.date,i.building,a.group,a.name,it.label,f.desc,SEV[f.sev].name,addDays(i.date,SEV[f.sev].due),DEPTS[f.dept].name,f.assignee,f.action,f.cost||"",PROG[f.progress||"open"],cmp&&cmp.repeatIds.has(it.id)?"Yes":"",f.photos.length])});
+  return rows.map(r=>r.map(c=>{c=String(c??"");return/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(",")).join("\n");
+}
+function maintMsg(){
+  const i=S.cur,fl=stats(i).faults.filter(x=>x.it.fault.dept==="M"&&x.it.fault.progress!=="done");
+  if(!fl.length)return"";
+  const by={};fl.forEach(x=>{(by[x.it.fault.assignee]=by[x.it.fault.assignee]||[]).push(x)});
+  let t=`*Inspection – ${i.building} – ${fmtDate(i.date)}*\n`;
+  Object.keys(by).sort().forEach(p=>{t+=`\n*${p}*\n`;by[p].forEach(({a,it})=>{const f=it.fault;t+=`• [${SEV[f.sev].name}] ${locName(a)}: ${it.label}${f.desc?" – "+f.desc:""} → ${f.action} (due ${fmtDate(addDays(i.date,SEV[f.sev].due))})\n`})});
+  return t;
+}
+async function saveFile(name,text,mime){
+  try{if(window.claude&&window.claude.use){const d=await window.claude.use("downloads");if(d){await d.save({filename:name,data:text});return}}}catch(e){if(e&&e.code)return toast("Download cancelled")}
+  try{const b=new Blob([text],{type:mime});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}catch(e){toast("Download not available here")}
+}
+async function reportHTML(){
+  const rep=document.querySelector(".rep").cloneNode(true);rep.querySelectorAll(".noprint").forEach(n=>n.remove());
+  for(const img of rep.querySelectorAll("img")){const src=img.getAttribute("src")||"";if(src.startsWith("/_blob/")||src.startsWith("/api/photo/")){try{img.src=await blobToData(await (await fetch(src)).blob())}catch(e){}}}
+  const css=document.querySelector("style").textContent;
+  return`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inspection report – ${esc(S.cur.building)} ${esc(S.cur.date)}</title><style>${css}</style></head><body style="padding:16px;max-width:820px;margin:auto">${rep.outerHTML}<p class="noprint" style="text-align:center"><button onclick="print()" class="btn pri">Print / save as PDF</button></p></body></html>`;
+}
+
+/* ===================== EVENTS ===================== */
+const WRITE=new Set(["new","create","del","addRoom","addFloor","quickFloor","addCommon","addCustom","st","sev","allOk","addItem","rmPhoto","uploadLocal"]);
+document.addEventListener("click",async e=>{
+  const el=e.target.closest("[data-a]");if(!el)return;
+  const a=el.dataset.a,id=el.dataset.id;
+  if(!R.canWrite&&WRITE.has(a)){toast("You have view-only access");return}
+  if(a!=="del")S.delArm=null;
+  switch(a){
+    case"home":closeCur();S.view="home";if(R.mode==="local")S.list=await Store.all();break;
+    case"filter":S.filter=el.dataset.k===S.filter?"":el.dataset.k;break;
+    case"new":S.setup={building:S.filter||BUILDINGS[0],inspector:lsGet("inspector")||(R.host==="netlify"?R.me:""),date:today(),rooms:"",floors:"Ground, 1",areas:[...COMMON_ON]};S.view="setup";break;
+    case"togArea":{const k=el.dataset.k,ar=S.setup.areas;S.setup.areas=ar.includes(k)?ar.filter(x=>x!==k):[...ar,k];break}
+    case"sameRooms":{const last=sortedList().find(h=>h.building===S.setup.building);if(!last)return;const full=await loadFull(last);if(!full)return;
+      S.setup.rooms=[...new Set(full.areas.filter(x=>x.group.startsWith("Room ")).map(x=>x.group.slice(5)))].join(", ");
+      const fl=full.areas.filter(x=>x.group==="Floors"&&x.floor).map(x=>x.floor);if(fl.length)S.setup.floors=fl.join(", ");
+      const cm=full.areas.filter(x=>x.group==="Common areas").map(x=>x.type).filter(k=>COMMON.includes(k));if(cm.length)S.setup.areas=cm;break}
+    case"create":{const s=S.setup;lsSet("inspector",s.inspector);
+      const insp={id:uid(),created:new Date().toISOString(),createdBy:R.me||null,building:s.building,inspector:s.inspector,date:s.date||today(),notes:"",areas:[]};
+      COMMON.filter(k=>s.areas.includes(k)).forEach(k=>insp.areas.push(mkArea(k,"Common areas")));
+      addFloors(insp,(s.floors||"").trim()||"Ground");addRooms(insp,s.rooms);closeCur();S.cur=insp;S.curLoaded=true;insp.areas.forEach(x=>dirty.areas.add(x.id));dirty.header=true;
+      if(R.mode==="remote"){if(R.unsubAreas)R.unsubAreas();openRemoteAfterCreate(insp)}
+      schedule(true);S.view="insp";break}
+    case"open":{if(e.target.closest('[data-a="del"]'))return;const h=S.list.find(x=>x.id===id);if(!h)return;
+      if(R.mode==="remote")openRemote(h);else{S.cur=h;S.curLoaded=true;await loadPhotos(h)}
+      S.view="insp";break}
+    case"del":{e.stopPropagation();if(S.delArm!==id){S.delArm=id;break}S.delArm=null;await deleteInspection(id);toast("Inspection deleted");break}
+    case"area":S.areaId=id;S.view="area";window.scrollTo(0,0);break;
+    case"back":case"backInsp":S.view="insp";window.scrollTo(0,0);break;
+    case"addRoom":{const v=$("#addRoom").value;if(!v.trim())return;const before=new Set(S.cur.areas.map(x=>x.id));addRooms(S.cur,v);S.cur.areas.filter(x=>!before.has(x.id)).forEach(touchArea);touchHeader();break}
+    case"addFloor":{const v=$("#addFloor").value;if(!v.trim())return;const before=new Set(S.cur.areas.map(x=>x.id));addFloors(S.cur,v);S.cur.areas.filter(x=>!before.has(x.id)).forEach(touchArea);touchHeader();break}
+    case"quickFloor":{const before=new Set(S.cur.areas.map(x=>x.id));addFloors(S.cur,el.dataset.k);S.cur.areas.filter(x=>!before.has(x.id)).forEach(touchArea);touchHeader();break}
+    case"addCommon":{const k=el.dataset.k;if(!COMMON.includes(k))return;const na=mkArea(k,"Common areas");S.cur.areas.push(na);sortAreas(S.cur);touchArea(na);touchHeader();break}
+    case"addCustom":{const v=$("#addCustom").value.trim();if(!v)return;const na=mkArea("custom","Other areas",v);S.cur.areas.push(na);touchArea(na);break}
+    case"st":{const{a:ar,it}=findItem(id);const k=el.dataset.k;
+      if(it.status===k&&k!=="fault"){it.status=null}else{it.status=k;if(k==="fault"&&!it.fault)it.fault=newFault(it,S.cur.building)}
+      touchArea(ar);break}
+    case"sev":{const{a:ar,it}=findItem(id);it.fault.sev=el.dataset.k;touchArea(ar);break}
+    case"allOk":{const ar=area();ar.items.forEach(it=>{if(!it.status)it.status="ok"});touchArea(ar);toast("Remaining items marked OK");break}
+    case"addItem":{const v=$("#addItem").value.trim();if(!v)return;const it={id:uid(),label:v,dept:"M",trade:"general",fix:"",status:"fault",fault:null};it.fault=newFault(it,S.cur.building);const ar=area();ar.items.push(it);touchArea(ar);break}
+    case"rmPhoto":{const{a:ar,it}=findItem(id);const p=el.dataset.p;it.fault.photos=it.fault.photos.filter(x=>x!==p);
+      if(p.startsWith("a:")){try{R.assets&&await R.assets.delete(p.slice(2))}catch(err){}}else{Store.delPhoto(p);delete S.photos[p]}
+      touchArea(ar);break}
+    case"zoom":{const src=photoSrc(el.dataset.p);if(!src)return;const d=document.createElement("div");d.className="lightbox";const im=document.createElement("img");im.src=src;d.appendChild(im);d.onclick=()=>d.remove();document.body.appendChild(d);return}
+    case"report":{if(R.mode==="local")await loadPhotos(S.cur);S.view="report";window.scrollTo(0,0);render();
+      const ph=previousOf(S.cur);if(ph){const full=await loadFull(ph);if(full){if(R.mode==="local")await loadPhotos(full);S.prevCache[ph.id]=full}if(S.view==="report")softRender()}return}
+    case"print":try{window.print()}catch(err){toast("Printing blocked here – use Download report")}return;
+    case"dlRep":await saveFile(`inspection-report-${S.cur.building.replace(/\s+/g,"-")}-${S.cur.date}.html`,await reportHTML(),"text/html");return;
+    case"csv":await saveFile(`inspection-${S.cur.building.replace(/\s+/g,"-")}-${S.cur.date}-jobs.csv`,jobsCSV(),"text/csv");return;
+    case"copyMsg":{const t=maintMsg();if(!t){toast("No open maintenance-team jobs");return}try{await navigator.clipboard.writeText(t);toast("Copied – paste into WhatsApp")}catch(err){toast("Copy blocked here – use Export jobs")}return}
+    case"uploadLocal":await uploadLocal();return;
+    case"login":{const n=$("#lgName").value.trim(),p=$("#lgPin").value.trim();S.lgName=n;if(!n){S.loginErr="Please enter your name";break}if(!p){S.loginErr="Please enter the PIN";break}
+      el.disabled=true;const r=await tryLogin(n,p);if(!r){S.loginErr=S.loginErr||"Wrong PIN";render()}return}
+    case"signout":lsSet("pin","");location.reload();return;
+    case"install":{try{const d=await window.claude.use("desktop");if(S.canInstall==="installed")await d.install.open?.();else{await d.install.request();S.canInstall=await d.install.state()}}catch(err){toast("Install not available here")}break}
+    case"backup":{const all=(await Store.all()).filter(x=>x.areas);for(const i of all)await loadPhotos(i);const ph={};all.forEach(i=>i.areas.forEach(a=>a.items.forEach(it=>it.fault&&it.fault.photos.forEach(p=>{if(S.photos[p])ph[p]=S.photos[p]}))));
+      await saveFile(`cityclub-inspections-backup-${today()}.json`,JSON.stringify({v:1,inspections:all,photos:ph}),"application/json");return}
+  }
+  render();
+});
+function openRemoteAfterCreate(insp){
+  // listen for others' edits on the new inspection without dropping local areas
+  R.unsubAreas=R.db.collection(`inspections/${insp.id}/areas`).onSnapshot(snap=>{
+    if(!S.cur||S.cur.id!==insp.id)return;
+    snap.docChanges().forEach(ch=>{const aid=ch.doc.id;if(dirty.areas.has(aid))return;const k=S.cur.areas.findIndex(x=>x.id===aid);
+      if(ch.type==="removed"){if(k>=0&&!snap.metadata.fromCache)S.cur.areas.splice(k,1);return}
+      const d=clone(ch.doc.data());if(k>=0)S.cur.areas[k]=d;else S.cur.areas.push(d)});
+    orderAreas(S.cur);softRender()},()=>{});
+}
+
+document.addEventListener("input",e=>{
+  const el=e.target;if(!R.canWrite&&el.dataset.w!==undefined)return;
+  if(el.dataset.s){S.setup[el.dataset.s]=el.value;return}
+  if(el.dataset.g){S.cur[el.dataset.g]=el.value;touchHeader();return}
+  if(el.dataset.an){const ar=area();ar[el.dataset.an]=el.value;touchArea(ar);return}
+  if(el.dataset.ff&&el.tagName!=="SELECT"){const{a:ar,it}=findItem(el.dataset.id);it.fault[el.dataset.ff]=el.value;touchArea(ar)}
+});
+document.addEventListener("change",async e=>{
+  const el=e.target;
+  if(el.dataset.s&&el.tagName==="SELECT"){S.setup[el.dataset.s]=el.value;render();return}
+  if(!R.canWrite&&(el.dataset.ff||el.dataset.prog||el.dataset.photo))return;
+  if(el.dataset.prog){const{a:ar,it}=findItem(el.dataset.prog);it.fault.progress=el.value;it.fault.progressBy=R.me||null;it.fault.progressAt=today();touchArea(ar);render();return}
+  if(el.dataset.ff&&el.tagName==="SELECT"){const{a:ar,it}=findItem(el.dataset.id);const k=el.dataset.ff;it.fault[k]=el.value;
+    if(k==="dept")it.fault.assignee=suggest(S.cur.building,it.trade,el.value);touchArea(ar);render();return}
+  if(el.dataset.photo){const{a:ar,it}=findItem(el.dataset.photo);const files=[...el.files];if(!files.length)return;toast("Adding photo"+(files.length>1?"s":"")+"...");
+    for(const f of files){try{const b=await compress(f);const pid=await storePhoto(b);it.fault.photos.push(pid)}catch(err){toast("Could not read photo")}}
+    touchArea(ar);render();return}
+  if(el.hasAttribute("data-imp")){const f=el.files[0];if(!f)return;try{const j=JSON.parse(await f.text());let n=0;
+      for(const [pid,d] of Object.entries(j.photos||{})){if(typeof d==="string"&&d.startsWith("data:image/")){await Store.putPhoto(pid,d);S.photos[pid]=d}}
+      for(const i of j.inspections||[]){if(!i.id||!Array.isArray(i.areas))continue;await Store.put(i);n++}
+      S.list=await Store.all();toast(n+" inspection(s) imported");render()}catch(err){toast("Not a valid backup file")}}
+});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter")return;const m={lgPin:"login",lgName:"login",addRoom:"addRoom",addFloor:"addFloor",addCustom:"addCustom",addItem:"addItem"}[e.target.id];if(m){e.preventDefault();document.querySelector(`[data-a="${m}"]`).click()}});
+
+function addRooms(insp,str){
+  String(str||"").split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).forEach(r=>{
+    const g="Room "+r;if(insp.areas.some(a=>a.group===g))return;
+    insp.areas.push(mkArea("bedroom",g));insp.areas.push(mkArea("bathroom",g));
+  });
+  sortAreas(insp);
+}
+function sortAreas(insp){
+  const rank=a=>a.group==="Common areas"?0:a.group==="Floors"?1:a.group.startsWith("Room ")?2:3;
+  insp.areas.sort((x,y)=>rank(x)-rank(y));
+}
+function addFloors(insp,str){
+  String(str||"").split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).forEach(f=>{
+    if(insp.areas.some(a=>a.group==="Floors"&&a.floor===f))return;
+    const name=/^(ground|g|gf|basement|lower ground|upper ground|mezzanine)$/i.test(f)?"Passage – "+(f.length<=2?"Ground":f.charAt(0).toUpperCase()+f.slice(1))+" floor":"Passage – Floor "+f;
+    const a=mkArea("passages","Floors",name);a.floor=f;insp.areas.push(a);
+  });
+  sortAreas(insp);
+}
+function lsGet(k){try{return localStorage.getItem("cci_"+k)||""}catch(e){return""}}
+function lsSet(k,v){try{localStorage.setItem("cci_"+k,v)}catch(e){}}
+
+async function initDesktop(){try{if(!(window.claude&&window.claude.use))return;const d=await window.claude.use("desktop");if(!d||d.fs)return;const st=await d.install.state();if(st==="available"||st==="installed"){S.canInstall=st;softRender()}}catch(e){}}
+/* ===================== OWN-WEBSITE (NETLIFY) MODE ===================== */
+function apiFetch(path,opt={}){
+  opt.headers={...(opt.headers||{}),"x-pin":R.pin};opt.cache="no-store";
+  return fetch(path,opt).catch(()=>{throw{code:"unavailable",message:"No connection"}}).then(async r=>{
+    if(r.status===401){lsSet("pin","");throw{code:"revoked",message:"PIN no longer valid"}}
+    if(r.status===403)throw{code:"invalid_argument",message:"View only"};
+    if(r.status===413)throw{code:"quota_exceeded",message:"Too big"};
+    if(!r.ok)throw{code:"unavailable",message:"Server error "+r.status};
+    return r.json()});
+}
+function apiDb(){
+  const snapDoc=(id,d)=>({id,exists:!!d,data:()=>d,metadata:{fromCache:false,hasPendingWrites:false}});
+  const mkSnap=(docs,ch)=>({docs:docs.map(d=>snapDoc(d.id,d.data)),size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false},docChanges:()=>ch});
+  const getCol=async p=>(await apiFetch("/api/col?path="+encodeURIComponent(p))).docs||[];
+  const subs=new Set();
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")subs.forEach(s=>s.kick())});
+  function collection(p){return{path:p,
+    doc:id=>doc(p+"/"+id),
+    get:async()=>{const d=await getCol(p);return mkSnap(d,d.map(x=>({type:"added",doc:snapDoc(x.id,x.data)})))},
+    onSnapshot(next,err){let prev=new Map(),stop=false,t=null,fired=false,busy=false;
+      const every=p==="inspections"?45000:20000;
+      const tick=async()=>{if(stop||busy)return;busy=true;clearTimeout(t);
+        try{if(document.visibilityState!=="hidden"||!fired){const d=await getCol(p);const cur=new Map(d.map(x=>[x.id,JSON.stringify(x.data)]));const ch=[];
+          d.forEach(x=>{const o=prev.get(x.id);if(o===undefined)ch.push({type:"added",doc:snapDoc(x.id,x.data)});else if(o!==cur.get(x.id))ch.push({type:"modified",doc:snapDoc(x.id,x.data)})});
+          prev.forEach((v,id)=>{if(!cur.has(id))ch.push({type:"removed",doc:snapDoc(id,JSON.parse(v))})});
+          prev=cur;if(ch.length||!fired){fired=true;next(mkSnap(d,ch))}}}
+        catch(e){if(e&&e.code==="revoked"){stop=true;busy=false;err&&err(e);location.reload();return}if(!fired&&err){}}
+        busy=false;if(!stop)t=setTimeout(tick,every)};
+      const sub={kick:tick};subs.add(sub);tick();
+      return()=>{stop=true;clearTimeout(t);subs.delete(sub)}}}}
+  function doc(p){return{path:p,id:p.split("/").pop(),
+    get:async()=>{const j=await apiFetch("/api/doc?path="+encodeURIComponent(p));return snapDoc(p.split("/").pop(),j.data)},
+    set:async d=>{await apiFetch("/api/doc?path="+encodeURIComponent(p),{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify(d)})},
+    delete:async()=>{await apiFetch("/api/doc?path="+encodeURIComponent(p),{method:"DELETE"})}}}
+  return{collection,doc};
+}
+const apiAssets={upload:async b=>apiFetch("/api/photo",{method:"POST",headers:{"content-type":"image/jpeg"},body:b}),delete:async id=>apiFetch("/api/photo/"+encodeURIComponent(id),{method:"DELETE"})};
+async function tryLogin(name,pin){
+  R.pin=pin;let j;
+  try{j=await apiFetch("/api/login",{method:"POST"})}catch(e){S.loginErr=e&&e.code==="unavailable"?"Can't reach the server – check your connection":"Wrong PIN";return false}
+  lsSet("pin",pin);lsSet("name",name);S.loginErr="";
+  R.me=name;R.canWrite=j.role==="team";R.db=apiDb();R.assets=apiAssets;R.mode="remote";S.view="home";
+  startRemote();return true;
+}
+(async()=>{await Store.open();S.list=await Store.all();
+  if(window.claude&&window.claude.use){render();initRemote();initDesktop();return}
+  let hosted=false;try{const r=await fetch("/api/ping",{cache:"no-store"});if(r.ok){const j=await r.json();hosted=!!j.ok;R.configured=j.configured}}catch(e){}
+  if(!hosted){render();return}
+  R.host="netlify";const pin=lsGet("pin");
+  if(pin&&await tryLogin(lsGet("name")||"Staff",pin))return;
+  S.view="login";render();
+})();
+</script>
+</body>
+</html>
